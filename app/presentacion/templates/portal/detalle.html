@@ -96,6 +96,14 @@
     {% else %}
       <p class="texto-suave">Aún no hay pagos registrados.</p>
     {% endif %}
+    {# D-39 · Comprobante de pagos en PDF (no fiscal): existe desde el primer abono #}
+    {% if tiene_comprobante %}
+      <div class="comprobante">
+        <a class="boton" href="{{ url_for('portal.comprobante', clave=evento.clave_proyecto) }}"
+           download>Descargar comprobante (PDF)</a>
+        <p class="nota">Tu estado de cuenta y todos tus abonos en un archivo para guardar o imprimir. No es una factura fiscal (CFDI).</p>
+      </div>
+    {% endif %}
   </section>
 </div>
 

@@ -205,7 +205,8 @@ Sin `TEST_DATABASE_URL` solo corren las unitarias; las de integración se marcan
 | `tests/test_eventos.py` | CP-07, CP-08, CP-09, CP-24, RN-09, alta conjunta (RF-12, DA-05), tablero (IB-10, IB-11) y RF-05 |
 | `tests/test_unitarias_disponibilidad.py` | Traslape de horarios para la agenda (RF-24, RF-27), respuesta de `/api/agenda` y lectura de pagos |
 | `tests/test_disponibilidad.py` | CP-10, CP-11, CP-12 y CP-19 completo: BF001 y BF002 por SQL directo y desde la pantalla, reservas simultáneas y consulta de agenda |
-| `tests/test_portal.py` | CP-13: el cliente ve solo sus eventos, con menú, pagos y saldo; el evento ajeno se niega (RNF-06) |
+| `tests/test_portal.py` | CP-13: el cliente ve solo sus eventos, con menú, pagos y saldo; el evento ajeno se niega (RNF-06). D-39: descarga del comprobante PDF solo para el titular |
+| `tests/test_unitarias_comprobante.py` | D-39: contenido del comprobante PDF según el estatus, leyenda no fiscal, escape de texto y paginación |
 | `tests/test_unitarias_finanzas.py` | Cobro, semáforo y archivo CSV sin base de datos (RF-38, IE-02) |
 | `tests/test_pagos.py` | CP-14, CP-15 y CP-23: abono, finiquito automático, BF005 y BF0010 por SQL directo y desde la pantalla, abonos simultáneos, anticipo que confirma (D-33) |
 | `tests/test_reportes.py` | CP-16, CP-17 y CP-18: semáforo a 21 días, activos, realizados y CSV con las columnas de la pantalla |

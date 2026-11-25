@@ -503,6 +503,7 @@ ACCIONES_BITACORA = {
     "REGISTRO_PAGO": "Registro de pago",
     "FINIQUITO": "Finiquito de evento",
     "DESCARGA_REPORTE": "Descarga de reporte",
+    "DESCARGA_COMPROBANTE": "Descarga de comprobante (cliente)",
     "ALTA_GERENTE_CONSOLA": "Alta de gerente (consola)",
     "REGENERAR_CLAVE_CONSOLA": "Clave regenerada (consola)",
 }

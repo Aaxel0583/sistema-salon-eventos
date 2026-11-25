@@ -149,6 +149,8 @@ Al abrir un evento encuentras:
 - **Menú contratado** y su precio por persona.
 - **Pagos:** cada abono con su fecha, forma de pago, referencia y monto.
 
+En **Pagos**, en cuanto tienes al menos un abono, aparece **Descargar comprobante (PDF)**: un archivo con tu estado de cuenta, tus abonos y tu menú, para guardar o imprimir. No es una factura fiscal (CFDI); si la necesitas, pídela al salón.
+
 Cuando terminas de pagar, tu evento aparece como **liquidado**. Desde el portal no se modifica nada: si algo no coincide con lo que acordaste, comunícate con el salón.
 
 > Si tu evento dice **Cotización**, tu fecha todavía no está apartada. Se aparta cuando das tu anticipo y el salón lo confirma.

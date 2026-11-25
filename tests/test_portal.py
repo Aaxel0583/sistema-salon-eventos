@@ -191,3 +191,70 @@ def test_portal_fecha_limite_y_choque_con_evento_propio(app, crear_usuario):
     detalle = http.get(f"/mis-eventos/{confirmado.clave_proyecto}").get_data(as_text=True)
     assert "Paga antes del" in detalle
     assert cotizacion.clave_proyecto != confirmado.clave_proyecto
+
+
+# ------------------- D-39 · Comprobante de pagos en PDF -------------------
+def _bitacora(accion, entidad):
+    with BaseDatos.transaccion() as cur:
+        cur.execute("SELECT id_usuario FROM bitacora WHERE accion = %s AND entidad = %s", (accion, entidad))
+        return [f["id_usuario"] for f in cur.fetchall()]
+
+
+def test_d39_el_titular_descarga_su_comprobante(cliente_http, crear_usuario):
+    """IU-10: con al menos un abono aparece el enlace y la descarga es un PDF propio, sin caché y en bitácora."""
+    id_cliente, correo, clave = crear_usuario("CLIENTE")
+    evento = _evento_de(id_cliente, "Boda de Carla", estado="CONFIRMADO")
+    _abonar(evento.id_evento, 5000, "TRANSFERENCIA", "SPEI 9001")
+    _entrar(cliente_http, correo, clave)
+
+    ruta = f"/mis-eventos/{evento.clave_proyecto}/comprobante.pdf"
+    detalle = cliente_http.get(f"/mis-eventos/{evento.clave_proyecto}").get_data(as_text=True)
+    assert f'href="{ruta}"' in detalle and "Descargar comprobante (PDF)" in detalle
+
+    respuesta = cliente_http.get(ruta)
+    assert respuesta.status_code == 200 and respuesta.mimetype == "application/pdf"
+    assert respuesta.headers["Content-Disposition"] == f'attachment; filename="Comprobante-{evento.clave_proyecto}.pdf"'
+    assert respuesta.headers["Cache-Control"] == "no-store"
+    assert respuesta.data.startswith(b"%PDF-") and len(respuesta.data) > 1500
+    assert _bitacora("DESCARGA_COMPROBANTE", f"evento:{evento.id_evento}") == [id_cliente]
+    # La clave en minúsculas también sirve, como en el detalle
+    assert cliente_http.get(ruta.replace(evento.clave_proyecto, evento.clave_proyecto.lower())).status_code == 200
+
+
+def test_d39_sin_abonos_no_hay_comprobante(cliente_http, crear_usuario):
+    """Una cotización sin pagos no ofrece el enlace y la ruta regresa al detalle con la explicación."""
+    id_cliente, correo, clave = crear_usuario("CLIENTE")
+    evento = _evento_de(id_cliente, "XV de Dana")
+    _entrar(cliente_http, correo, clave)
+
+    assert "Descargar comprobante" not in cliente_http.get(f"/mis-eventos/{evento.clave_proyecto}").get_data(as_text=True)
+    respuesta = cliente_http.get(f"/mis-eventos/{evento.clave_proyecto}/comprobante.pdf")
+    assert respuesta.status_code == 302 and respuesta.location.endswith(f"/mis-eventos/{evento.clave_proyecto}")
+    assert "aún no tiene pagos registrados" in cliente_http.get(respuesta.location).get_data(as_text=True)
+    assert _bitacora("DESCARGA_COMPROBANTE", f"evento:{evento.id_evento}") == []
+
+
+def test_d39_comprobante_ajeno_se_niega_igual_que_inexistente(cliente_http, dos_clientes):
+    """RNF-06: el comprobante de otro cliente no se entrega y responde igual que una clave que no existe."""
+    _, correo, clave = dos_clientes["ana"]
+    ajeno = dos_clientes["evento_beto"]
+    _abonar(ajeno.id_evento, 1000)
+    _entrar(cliente_http, correo, clave)
+
+    respuesta = cliente_http.get(f"/mis-eventos/{ajeno.clave_proyecto}/comprobante.pdf")
+    inexistente = cliente_http.get("/mis-eventos/EVT-1990-0001/comprobante.pdf")
+    assert respuesta.status_code == 302 and respuesta.location.endswith("/mis-eventos")
+    assert (inexistente.status_code, inexistente.location) == (respuesta.status_code, respuesta.location)
+    assert not respuesta.data.startswith(b"%PDF")
+
+
+def test_d39_comprobante_exige_sesion_de_cliente(cliente_http, crear_usuario, dos_clientes):
+    """RF-05: sin sesión se pide autenticación; un gerente es devuelto a su panel."""
+    evento = dos_clientes["evento_ana"]
+    _abonar(evento.id_evento, 1000)
+    ruta = f"/mis-eventos/{evento.clave_proyecto}/comprobante.pdf"
+    assert "/login" in cliente_http.get(ruta).location
+    _, correo, clave = crear_usuario("GERENTE")
+    _entrar(cliente_http, correo, clave)
+    respuesta = cliente_http.get(ruta)
+    assert respuesta.status_code == 302 and respuesta.location.endswith("/panel")
