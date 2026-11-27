@@ -16,7 +16,13 @@ HU-009 a HU-012: D-28 a D-38. Continúa la numeración de `desviaciones_sprint2.
 | D-37 | SDD IU-08, Figura 34 | Reporte de cartera con tres totales y filtros | Una sola plantilla para los tres reportes, con pestañas (Cartera, Activos, Realizados). Filtros: semáforo; estatus y salón; rango de fechas y liquidación. En celular cada renglón es una tarjeta. El tablero (IU-03) agrega a «Pendientes» las cuentas vencidas y las que vencen en 21 días, con la misma vista IB-08. Cierra lo pendiente de D-16 | Sigue `DESIGN.md` (pestañas de catálogo, tabla en tarjetas, «Pendientes» primero) | Correction Register · actualizar las Figuras 29 y 34 |
 | D-38 | Cronograma / Plan Anexo A | Sprint 3 del 6 al 19 de noviembre | Construcción y pruebas terminadas el 11 de noviembre; el sprint inició el 10 por el arrastre de D-27 | La fecha de entrega del 20 de noviembre se conserva | Progress Status Record · registrar fechas reales |
 
-## Límites conocidos (para el acta de aceptación)
+## Fase de cierre
+
+| # | Documento y apartado | Lo que dice la línea base | Lo que hace el código | Justificación | Acción sugerida |
+|---|---|---|---|---|---|
+| D-39 | SRS RF-40, SDD IU-10 (Figura 36) y Anexo A | El cliente consulta su evento en pantalla, de solo lectura; no hay descargas para el cliente | IU-10 agrega «Descargar comprobante (PDF)» cuando el evento tiene al menos un abono. Ruta nueva `GET /mis-eventos/<clave>/comprobante.pdf` (solo cliente), con el mismo filtro por titular que el detalle: un evento ajeno o inexistente responde igual (RNF-06). El PDF trae datos del salón (`.env`), cliente, evento, estado de cuenta, abonos, menú y la fecha límite de pago, y dice en su pie que **no es un comprobante fiscal (CFDI)**. La descarga queda en bitácora (`DESCARGA_COMPROBANTE`). Dependencia nueva: `reportlab` | Petición de la revisión de cierre: que el cliente pueda descargar su «factura». Una factura válida en México es un CFDI timbrado por un PAC autorizado por el SAT, servicio de pago que contradice RD-05 y que el SRS §3.4 deja fuera (cobro y servicios externos). Por eso se entrega como comprobante no fiscal | **Change Request** · agregar RF-42 al SRS, la ruta al Anexo A y el botón a la Figura 36; firma de Luis Veyna. Si el cliente pide CFDI, es otro Change Request con costo |
+
+
 
 1. **Un abono mal capturado no se puede corregir desde la pantalla** (D-31). Para reducir el riesgo, el diálogo de confirmación muestra el monto escrito y avisa si con él se liquida el evento. Si aun así ocurre, hoy solo lo corrige el administrador de la base desactivando temporalmente `trg_pago_inalterable`. Lo correcto es una operación de **reversa de abono** con motivo y bitácora: está fuera del SRS v2.0 y debe entrar como *Change Request* si el cliente la pide.
 2. **Devoluciones.** Si un evento con abonos se cancela, el sistema conserva los abonos como historial pero no registra la devolución (fuera de alcance, SRS §2).
